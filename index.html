@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerador de FUPs — Podium Educação</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1a18;
+    --ink-mid: #4a4a46;
+    --ink-light: #9a9a94;
+    --paper: #f7f5f0;
+    --paper-warm: #ede9e0;
+    --paper-mid: #e2ddd4;
+    --accent: #c84b1e;
+    --accent-soft: #f0e8e3;
+    --green: #2d6a4f;
+    --green-soft: #e8f4ef;
+    --amber: #b5600a;
+    --amber-soft: #fdf0e3;
+    --border: rgba(26,26,24,0.12);
+    --radius: 8px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--paper);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .logo span { color: var(--accent); font-style: italic; }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-light);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 100px;
+  }
+
+  /* MAIN LAYOUT */
+  main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem 5rem;
+  }
+
+  .page-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    line-height: 1.15;
+    color: var(--ink);
+    margin-bottom: 0.4rem;
+    letter-spacing: -0.02em;
+  }
+  .page-title em { color: var(--accent); }
+
+  .page-sub {
+    font-size: 14px;
+    color: var(--ink-mid);
+    margin-bottom: 2.5rem;
+    font-weight: 300;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 1.75rem;
+    background: var(--paper-warm);
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 11px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px;
+    font-weight: 500;
+    border: none;
+    background: transparent;
+    color: var(--ink-light);
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.01em;
+  }
+  .tab-btn:first-child { border-right: 1px solid var(--border); }
+  .tab-btn.active {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  /* PANELS */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* FORM */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-light);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+
+  input, textarea, select {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--ink);
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 9px 13px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.18s;
+    -webkit-appearance: none;
+  }
+  input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(200,75,30,0.08); }
+  textarea { resize: vertical; min-height: 80px; line-height: 1.55; }
+
+  .tom-group { display: flex; gap: 8px; }
+  .tom-btn {
+    flex: 1;
+    padding: 9px 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: white;
+    color: var(--ink-mid);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.18s;
+  }
+  .tom-btn:hover { border-color: var(--ink-mid); }
+  .tom-btn.sel-frio  { background: #e8f0fb; border-color: #4a7fc1; color: #1a3a6e; }
+  .tom-btn.sel-morno { background: var(--amber-soft); border-color: var(--amber); color: #5a3005; }
+  .tom-btn.sel-quente{ background: var(--accent-soft); border-color: var(--accent); color: #6b1e08; }
+
+  /* TIP BOX */
+  .tip {
+    background: var(--paper-warm);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--ink-mid);
+    line-height: 1.55;
+    margin-bottom: 14px;
+    font-weight: 300;
+  }
+
+  /* BUTTON */
+  .btn-gerar {
+    width: 100%;
+    padding: 13px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: all 0.18s;
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-gerar:hover { background: var(--accent); }
+  .btn-gerar:active { transform: scale(0.99); }
+  .btn-gerar:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* LOADING */
+  .loading {
+    display: none;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 0;
+    color: var(--ink-mid);
+    font-size: 14px;
+    font-weight: 300;
+  }
+  .loading.show { display: flex; }
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid var(--paper-mid);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.75s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ERROR */
+  .error {
+    display: none;
+    background: #fdf0ee;
+    border: 1px solid #e8b4aa;
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    font-size: 13px;
+    color: #7a2010;
+    margin-top: 10px;
+    font-weight: 300;
+  }
+  .error.show { display: block; }
+
+  /* API KEY */
+  .api-section {
+    background: var(--paper-warm);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 2rem;
+  }
+  .api-section h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1rem;
+    margin-bottom: 6px;
+    color: var(--ink);
+  }
+  .api-section p {
+    font-size: 13px;
+    color: var(--ink-mid);
+    font-weight: 300;
+    margin-bottom: 10px;
+    line-height: 1.55;
+  }
+  .api-section a { color: var(--accent); text-decoration: none; }
+  .api-section a:hover { text-decoration: underline; }
+  .api-input-row { display: flex; gap: 8px; }
+  .api-input-row input { flex: 1; }
+  .btn-save-key {
+    padding: 9px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.18s;
+  }
+  .btn-save-key:hover { background: var(--accent); }
+  .key-saved {
+    font-size: 12px;
+    color: var(--green);
+    margin-top: 6px;
+    display: none;
+    font-weight: 500;
+  }
+  .key-saved.show { display: block; }
+
+  /* DIVIDER */
+  hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+
+  /* RESULTS */
+  .results { display: none; }
+  .results.show { display: block; }
+
+  .results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+  .results-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    color: var(--ink);
+  }
+  .btn-copy-all {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-mid);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 5px 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-copy-all:hover { border-color: var(--ink-mid); color: var(--ink); }
+
+  .fup-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 14px;
+    transition: box-shadow 0.18s;
+  }
+  .fup-card:hover { box-shadow: 0 4px 20px rgba(26,26,24,0.07); }
+
+  .fup-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--paper-warm);
+  }
+  .fup-left { display: flex; align-items: center; gap: 10px; }
+
+  .fup-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 13px;
+    color: white;
+    background: var(--ink);
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .fup-num.n1 { background: #4a7fc1; }
+  .fup-num.n2 { background: var(--amber); }
+  .fup-num.n3 { background: var(--green); }
+
+  .fup-timing {
+    font-size: 12.5px;
+    color: var(--ink-mid);
+    font-weight: 300;
+  }
+
+  .btn-copy {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-light);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 4px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-copy:hover { color: var(--ink); border-color: var(--ink-mid); }
+  .btn-copy.copied { color: var(--green); border-color: var(--green); }
+
+  .fup-body { padding: 18px; }
+
+  .fup-label {
+    font-size: 10.5px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-light);
+    margin-bottom: 8px;
+  }
+
+  .fup-script {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--ink);
+    white-space: pre-wrap;
+    font-weight: 300;
+    background: var(--paper);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+  }
+
+  .fup-dica-box {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    background: var(--green-soft);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .dica-icon {
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .fup-dica {
+    font-size: 13px;
+    color: #1a4a35;
+    line-height: 1.55;
+    font-weight: 300;
+    font-style: italic;
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    font-size: 12px;
+    color: var(--ink-light);
+    font-weight: 300;
+    border-top: 1px solid var(--border);
+    margin-top: 3rem;
+  }
+
+  @media (max-width: 600px) {
+    main { padding: 1.5rem 1rem 4rem; }
+    .form-grid { grid-template-columns: 1fr; }
+    .field.full { grid-column: 1; }
+    header { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Podium <span>FUPs</span></div>
+  <div class="badge">Uso interno</div>
+</header>
+
+<main>
+  <h1 class="page-title">Gerador de<br><em>follow-ups</em> por IA</h1>
+  <p class="page-sub">Cole a transcrição da call ou preencha os dados manualmente — receba 3 FUPs prontos para o WhatsApp.</p>
+
+  <!-- API KEY -->
+  <div class="api-section">
+    <h3>Chave da API</h3>
+    <p>Para funcionar, a ferramenta precisa de uma chave da Anthropic. Cole a chave abaixo — ela fica salva só neste navegador. <a href="https://console.anthropic.com/account/keys" target="_blank">Obter chave →</a></p>
+    <div class="api-input-row">
+      <input type="password" id="api-key-input" placeholder="sk-ant-..." />
+      <button class="btn-save-key" onclick="saveKey()">Salvar</button>
+    </div>
+    <div class="key-saved" id="key-saved">✓ Chave salva neste navegador</div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('transcricao')">Colar transcrição</button>
+    <button class="tab-btn" onclick="switchTab('manual')">Preencher campos</button>
+  </div>
+
+  <!-- PANEL TRANSCRIÇÃO -->
+  <div class="panel active" id="panel-transcricao">
+    <div class="tip">Cole aqui a transcrição completa — a IA identifica automaticamente o nome, as dores, a objeção e o tom do lead.</div>
+    <div class="field">
+      <label>Transcrição da call</label>
+      <textarea id="transcricao" style="min-height:180px" placeholder="Cole aqui o texto completo da transcrição..."></textarea>
+    </div>
+    <button class="btn-gerar" onclick="gerar('transcricao')">
+      <span>Analisar e gerar FUPs</span>
+      <span>→</span>
+    </button>
+  </div>
+
+  <!-- PANEL MANUAL -->
+  <div class="panel" id="panel-manual">
+    <div class="form-grid">
+      <div class="field">
+        <label>Nome do lead</label>
+        <input type="text" id="nome" placeholder="ex: Matheus" />
+      </div>
+      <div class="field">
+        <label>Perfil</label>
+        <input type="text" id="perfil" placeholder="ex: 2 unidades, Uberlândia/MG" />
+      </div>
+      <div class="field full">
+        <label>Objeção principal</label>
+        <input type="text" id="objecao" placeholder="ex: Precisa conversar com a esposa / Vou pensar / Tá caro" />
+      </div>
+      <div class="field full">
+        <label>Tom do lead</label>
+        <div class="tom-group">
+          <button class="tom-btn" data-tom="Frio" onclick="setTom(this)">Frio</button>
+          <button class="tom-btn" data-tom="Morno" onclick="setTom(this)">Morno</button>
+          <button class="tom-btn" data-tom="Quente" onclick="setTom(this)">Quente</button>
+        </div>
+      </div>
+      <div class="field full">
+        <label>Próximo passo combinado</label>
+        <input type="text" id="proximo" placeholder="ex: Vai dar retorno até às 18h" />
+      </div>
+      <div class="field full">
+        <label>Dores mencionadas</label>
+        <textarea id="dores" placeholder="ex: Perde clientes quando barbeiro sai, ciclo infinito de tráfego pago..."></textarea>
+      </div>
+    </div>
+    <button class="btn-gerar" onclick="gerar('manual')">
+      <span>Gerar meus 3 FUPs</span>
+      <span>→</span>
+    </button>
+  </div>
+
+  <div class="error" id="error"></div>
+
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <span id="loading-txt">Analisando a call...</span>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results" id="results">
+    <hr />
+    <div class="results-header">
+      <div class="results-title" id="results-lead">Follow-ups gerados</div>
+      <button class="btn-copy-all" onclick="copyAll()">Copiar todos</button>
+    </div>
+    <div id="fups-container"></div>
+  </div>
+</main>
+
+<footer>Podium Educação · Ferramenta interna de pré-vendas · Não compartilhar externamente</footer>
+
+<script>
+  let tom = '';
+  let allText = '';
+
+  const loadingMsgs = [
+    'Analisando a call...',
+    'Identificando dores e objeções...',
+    'Construindo os scripts...',
+    'Quase pronto...'
+  ];
+  let msgIdx = 0, msgTimer;
+
+  function rotateMsgs() {
+    msgIdx = (msgIdx + 1) % loadingMsgs.length;
+    const el = document.getElementById('loading-txt');
+    if (el) el.textContent = loadingMsgs[msgIdx];
+    msgTimer = setTimeout(rotateMsgs, 2400);
+  }
+
+  function saveKey() {
+    const val = document.getElementById('api-key-input').value.trim();
+    if (!val.startsWith('sk-')) {
+      showError('Chave inválida. Deve começar com sk-ant-...');
+      return;
+    }
+    localStorage.setItem('podium_api_key', val);
+    document.getElementById('key-saved').className = 'key-saved show';
+    document.getElementById('error').className = 'error';
+  }
+
+  window.addEventListener('load', () => {
+    const saved = localStorage.getItem('podium_api_key');
+    if (saved) {
+      document.getElementById('api-key-input').value = saved;
+      document.getElementById('key-saved').className = 'key-saved show';
+    }
+  });
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach((b, i) => {
+      b.classList.toggle('active', (tab === 'transcricao' && i === 0) || (tab === 'manual' && i === 1));
+    });
+    document.getElementById('panel-transcricao').classList.toggle('active', tab === 'transcricao');
+    document.getElementById('panel-manual').classList.toggle('active', tab === 'manual');
+    document.getElementById('error').className = 'error';
+  }
+
+  function setTom(el) {
+    document.querySelectorAll('.tom-btn').forEach(b => b.className = 'tom-btn');
+    tom = el.dataset.tom;
+    el.classList.add('sel-' + tom.toLowerCase());
+  }
+
+  function showError(msg) {
+    const e = document.getElementById('error');
+    e.textContent = msg;
+    e.className = 'error show';
+  }
+
+  function buildPrompt(modo) {
+    const base = `Você é um especialista em vendas consultivas da Podium Educação — empresa que vende software e cursos de gestão para barbearias.
+
+Gere exatamente 3 follow-ups personalizados para WhatsApp, diretos e certeiros, prontos para enviar.
+
+REGRAS:
+- FUP 1: até 2h após a call — agradecer brevemente, resumir em 2-3 pontos, abrir espaço para dúvidas. Máximo 5 linhas.
+- FUP 2: D+1 manhã — checar se surgiu dúvida. Se a objeção for "vou pensar" ou envolver outra pessoa, use a técnica dos 3 motivos: pergunte em qual situação o lead está: (1) decidiu que não vai comprar, (2) tem impedimento real (dinheiro, sócio, parceiro), (3) quer fechar mas precisa organizar algo.
+- FUP 3: D+3 a D+5 — prova social ou ângulo novo baseado na dor principal. Terminar com CTA direto tipo "Bora?" ou "Quer retomar?".
+- Tom: direto, sem enrolação, sem pressão, sem emoji excessivo. Máximo 1 emoji por mensagem.
+- Nunca repetir o mesmo ângulo em dois FUPs.
+
+Responda APENAS em JSON válido, sem markdown, sem texto antes ou depois:
+{
+  "lead": "nome e perfil resumido",
+  "fups": [
+    {
+      "numero": 1,
+      "timing": "quando enviar e horário ideal",
+      "script": "script completo pronto para copiar",
+      "dica": "dica rápida para o closer"
+    },
+    {"numero": 2, "timing": "...", "script": "...", "dica": "..."},
+    {"numero": 3, "timing": "...", "script": "...", "dica": "..."}
+  ]
+}`;
+
+    if (modo === 'transcricao') {
+      const txt = document.getElementById('transcricao').value.trim();
+      return base + `\n\nAnalise a transcrição abaixo. Extraia: nome e perfil do lead, objeção principal, tom (Frio/Morno/Quente), próximo passo combinado, dores mencionadas. Depois gere os 3 FUPs.\n\nTRANSCRIÇÃO:\n${txt}`;
+    } else {
+      const nome    = document.getElementById('nome').value.trim();
+      const perfil  = document.getElementById('perfil').value.trim();
+      const objecao = document.getElementById('objecao').value.trim();
+      const proximo = document.getElementById('proximo').value.trim();
+      const dores   = document.getElementById('dores').value.trim();
+      return base + `\n\nDADOS DA CALL:
+Nome / Perfil: ${nome}${perfil ? ', ' + perfil : ''}
+Objeção: ${objecao}
+Tom: ${tom}
+Próximo passo: ${proximo || 'Não combinado'}
+Dores: ${dores || 'Não informado'}`;
+    }
+  }
+
+  async function gerar(modo) {
+    document.getElementById('error').className = 'error';
+    document.getElementById('results').className = 'results';
+
+    const key = localStorage.getItem('podium_api_key') || document.getElementById('api-key-input').value.trim();
+    if (!key || !key.startsWith('sk-')) { showError('Configure a chave da API primeiro.'); return; }
+
+    if (modo === 'transcricao') {
+      const txt = document.getElementById('transcricao').value.trim();
+      if (!txt || txt.length < 80) { showError('Cole uma transcrição mais completa.'); return; }
+    } else {
+      const nome = document.getElementById('nome').value.trim();
+      const objecao = document.getElementById('objecao').value.trim();
+      if (!nome || !objecao || !tom) { showError('Preencha ao menos: nome, objeção e tom do lead.'); return; }
+    }
+
+    const btns = document.querySelectorAll('.btn-gerar');
+    btns.forEach(b => b.disabled = true);
+    document.getElementById('loading').className = 'loading show';
+    document.getElementById('loading-txt').textContent = loadingMsgs[0];
+    msgIdx = 0;
+    msgTimer = setTimeout(rotateMsgs, 2400);
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': key,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1500,
+          messages: [{ role: 'user', content: buildPrompt(modo) }]
+        })
+      });
+
+      const data = await res.json();
+      clearTimeout(msgTimer);
+      document.getElementById('loading').className = 'loading';
+
+      if (data.error) throw new Error(data.error.message);
+
+      const raw = data.content.map(i => i.text || '').join('').replace(/```json|```/g, '').trim();
+      const parsed = JSON.parse(raw);
+      renderFUPs(parsed);
+
+    } catch(e) {
+      clearTimeout(msgTimer);
+      document.getElementById('loading').className = 'loading';
+      showError('Erro ao gerar FUPs: ' + (e.message || 'Tente novamente.'));
+    }
+
+    btns.forEach(b => b.disabled = false);
+  }
+
+  function renderFUPs(data) {
+    const colors = ['n1','n2','n3'];
+    allText = '';
+    let html = '';
+
+    data.fups.forEach((f, i) => {
+      allText += `=== FUP ${f.numero} ===\n${f.timing}\n\n${f.script}\n\nDica: ${f.dica}\n\n`;
+      html += `
+        <div class="fup-card">
+          <div class="fup-header">
+            <div class="fup-left">
+              <div class="fup-num ${colors[i]}">${f.numero}</div>
+              <div class="fup-timing">${escHtml(f.timing)}</div>
+            </div>
+            <button class="btn-copy" onclick="copyScript(this, ${i})">Copiar</button>
+          </div>
+          <div class="fup-body">
+            <div class="fup-label">Script WhatsApp</div>
+            <div class="fup-script" id="script-${i}">${escHtml(f.script)}</div>
+            <div class="fup-label">Dica para o closer</div>
+            <div class="fup-dica-box">
+              <div class="dica-icon">→</div>
+              <div class="fup-dica">${escHtml(f.dica)}</div>
+            </div>
+          </div>
+        </div>`;
+    });
+
+    document.getElementById('fups-container').innerHTML = html;
+    const leadLabel = data.lead ? `FUPs — ${data.lead}` : 'Follow-ups gerados';
+    document.getElementById('results-lead').textContent = leadLabel;
+    document.getElementById('results').className = 'results show';
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function copyScript(btn, idx) {
+    const el = document.getElementById('script-' + idx);
+    navigator.clipboard.writeText(el.textContent).then(() => {
+      btn.textContent = 'Copiado!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+
+  function copyAll() {
+    navigator.clipboard.writeText(allText).then(() => {
+      const btn = document.querySelector('.btn-copy-all');
+      btn.textContent = 'Copiado!';
+      setTimeout(() => btn.textContent = 'Copiar todos', 2000);
+    });
+  }
+
+  function escHtml(s) {
+    return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+</script>
+</body>
+</html>
